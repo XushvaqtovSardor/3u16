@@ -1,0 +1,70 @@
+generator client{
+    provider="prisma-client-js"
+}
+datasourse db{
+    provider="postgresql"
+    url =env("DB_URL")
+}
+
+
+
+model client{
+    id BigInt @id @default(autoincrement())
+    full_name String @db.VarChar(30)
+    phone_number String 
+    address String @db.VarChar(50)
+    location String 
+    password String
+    email  String @unique
+    orders order[]
+};
+model currency_type{
+    id int @id @default(autoincrement())
+    name String,
+    description string?
+
+}
+model order {
+    id  int @id @default(autoincrement()),
+    order_uniqe_id String @uuid,
+    client_id Int
+    client client @relation(fields:[client_id],reference:[id]),
+    product_link String
+    quantity Int
+    summa Float
+    currency_type_id Int
+    truck String?
+    description String?
+    currency_type currency_type @relation(fields:[currency_type_id],reference:[id])
+
+};
+model status{
+    id int @default(autoincrement())
+    name string,
+    description String?
+}
+model admin{
+    id int @default(autoincrement()),
+    full_name String,
+    user_name String @unique,
+    password String,
+    phone_number String,
+    email String,
+    tg_link String?,
+    token String?,
+    permissions Json?
+    is_creator Boolean @default(false)
+    is_active Boolean @default(true)
+    description String?
+}
+model operation{
+    id int @id @default(autoincrement())
+    order_id int
+    order_id order @relation(fields:[currency_type_id],reference:[id])
+    status_id int
+    status_id status @relation(fields:[status_id],reference:[id])
+    operation_date DateTime @default(now())
+    admin_id int
+    admin_id admin @relation(fields:[admin],reference:[id])
+    description String?
+}   
